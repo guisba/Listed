@@ -7,9 +7,9 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   return (
     <NextThemesProvider
       attribute="data-theme"
-      defaultTheme="dark"
+      defaultTheme="system"
       themes={["light", "dark", "dark-red"]}
-      enableSystem={false}
+      enableSystem
       disableTransitionOnChange
       storageKey="listed-theme"
     >
