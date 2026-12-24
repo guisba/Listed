@@ -403,6 +403,8 @@ const ptBR = {
   "add.tagsPlaceholder": "coop, casual, ação",
   "add.duplicate": "Esse jogo já está na lista.",
   "add.error": "Não foi possível adicionar esse jogo.",
+  "add.linkInvalid": "Use um link que comece com http:// ou https://.",
+  "add.imageInvalid": "Use uma imagem de shared.akamai.steamstatic.com ou deixe em branco.",
   "add.manualAction": "Adicionar manualmente",
   "steam.searchResults": "Resultados da pesquisa Steam",
   "steam.searchPlaceholder": "Nome, AppID ou link da Steam",

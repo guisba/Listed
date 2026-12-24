@@ -15,6 +15,27 @@ export function formatRelativeDate(value: string | Date) {
   }).format(date);
 }
 
+export function safeHttpUrl(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 2_048) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Accepts only a path on this site; browsers read "/\\host" and "/<tab>/host" as another origin. */
+export function safeInternalPath(value: string | null, origin: string): string {
+  if (!value?.startsWith("/")) return "/";
+  try {
+    const url = new URL(value, origin);
+    return url.origin === new URL(origin).origin ? `${url.pathname}${url.search}${url.hash}` : "/";
+  } catch {
+    return "/";
+  }
+}
+
 export function normalizeName(value: string) {
   const normalized = value
     .normalize("NFD")

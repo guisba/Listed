@@ -19,6 +19,7 @@ const sessionAdministrationCompletionMigration = [
   "20260727161301_complete_session_member_governance.sql",
   "20260727161306_complete_session_decision_and_deletion.sql",
 ].map((file) => readFileSync(join(process.cwd(), "supabase", "migrations", file), "utf8")).join("\n");
+const integrityMigration = readFileSync(join(process.cwd(), "supabase", "migrations", "20261223233600_harden_session_integrity.sql"), "utf8");
 const seed = readFileSync(join(process.cwd(), "supabase", "seed.sql"), "utf8");
 const exposedTables = ["profiles", "groups", "group_members", "sessions", "session_members", "session_invites", "catalog_games", "steam_app_index", "session_games", "votes", "game_ownership", "user_game_library", "decision_runs", "decision_results", "audit_logs"];
 
@@ -124,5 +125,16 @@ describe("database security migration", () => {
     expect(sessionAdministrationCompletionMigration).toMatch(/delete_session[\s\S]+revoke all on function public\.delete_session\(uuid\) from public, anon/);
     expect(sessionAdminMigration).toMatch(/transfer_session_ownership[\s\S]+set role = 'co_owner'[\s\S]+set role = 'owner'[\s\S]+set owner_id = target_user_id/);
     expect(sessionAdminMigration).toContain("session_members_one_active_owner_idx");
+  });
+
+  it("keeps direct writes and parallel votes within the session rules", () => {
+    expect(integrityMigration).toContain("revoke insert, update on public.session_games from authenticated");
+    expect(integrityMigration).not.toMatch(/grant insert \([^)]*(removed_at|created_at)/);
+    expect(integrityMigration).toContain("revoke update on public.sessions from authenticated");
+    expect(integrityMigration).toContain("session_games_image_url_host");
+    expect(integrityMigration).toContain("session_games_store_url_scheme");
+    expect(integrityMigration).toMatch(/enforce_vote_rules[\s\S]+pg_advisory_xact_lock[\s\S]+select count/);
+    expect(integrityMigration).toContain("end)::public.decision_method");
+    expect(integrityMigration).toMatch(/revoke all on function private\.is_session_live\(uuid\) from public, anon/);
   });
 });

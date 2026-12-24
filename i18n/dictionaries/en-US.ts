@@ -405,6 +405,8 @@ const enUS = {
   "add.tagsPlaceholder": "co-op, casual, action",
   "add.duplicate": "This game is already in the list.",
   "add.error": "This game could not be added.",
+  "add.linkInvalid": "Use a link that starts with http:// or https://.",
+  "add.imageInvalid": "Use an image from shared.akamai.steamstatic.com, or leave it empty.",
   "add.manualAction": "Add manually",
   "steam.searchResults": "Steam search results",
   "steam.searchPlaceholder": "Name, AppID, or Steam link",

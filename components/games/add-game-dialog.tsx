@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
-import { normalizeName } from "@/lib/utils";
+import { safeSteamImageUrl } from "@/lib/steam/image";
+import { normalizeName, safeHttpUrl } from "@/lib/utils";
 import { useI18n } from "@/i18n/client";
 
 interface AddGameDialogProps { sessionId: string; userId: string; onAdded: () => void; disabled?: boolean }
@@ -28,6 +29,10 @@ export function AddGameDialog({ sessionId, userId, onAdded, disabled }: AddGameD
 
   async function addManual(event: FormEvent) {
     event.preventDefault();
+    const link = manual.link.trim();
+    const image = manual.image.trim();
+    if (link && !safeHttpUrl(link)) return setStatus(t("add.linkInvalid"));
+    if (image && !safeSteamImageUrl(image)) return setStatus(t("add.imageInvalid"));
     setLoading(true);
     setStatus(null);
     const supabase = getBrowserSupabase();
@@ -42,8 +47,8 @@ export function AddGameDialog({ sessionId, userId, onAdded, disabled }: AddGameD
       name: manual.name.trim(),
       normalized_name: normalizeName(manual.name),
       platforms: manual.platform.trim() ? [manual.platform.trim()] : [],
-      store_url: manual.link.trim() || null,
-      image_url: manual.image.trim() || null,
+      store_url: link || null,
+      image_url: safeSteamImageUrl(image),
       description: manual.description.trim() || null,
       tags,
       features: tags,
@@ -82,7 +87,7 @@ export function AddGameDialog({ sessionId, userId, onAdded, disabled }: AddGameD
             <label className="space-y-2"><span className="text-sm font-semibold">{t("add.mode")}</span><Input {...field("gameMode")} placeholder={t("add.modePlaceholder")} /></label>
             <label className="space-y-2 sm:col-span-2"><span className="text-sm font-semibold">{t("add.link")}</span><Input {...field("link")} type="url" placeholder="https://…" /></label>
             <label className="space-y-2 sm:col-span-2"><span className="text-sm font-semibold">{t("add.descriptionField")}</span><Input {...field("description")} maxLength={2000} placeholder={t("add.descriptionPlaceholder")} /></label>
-            <label className="space-y-2"><span className="text-sm font-semibold">{t("add.image")}</span><Input {...field("image")} type="url" placeholder="https://…" /></label>
+            <label className="space-y-2"><span className="text-sm font-semibold">{t("add.image")}</span><Input {...field("image")} type="url" placeholder="https://shared.akamai.steamstatic.com/…" /></label>
             <label className="space-y-2"><span className="text-sm font-semibold">{t("add.tags")}</span><Input {...field("tags")} placeholder={t("add.tagsPlaceholder")} /></label>
             {status ? <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive sm:col-span-2">{status}</p> : null}
             <Button type="submit" className="w-full sm:col-span-2" disabled={loading || manual.name.trim().length < 2}>{loading ? <LoaderCircle className="size-4 animate-spin" /> : <Plus className="size-4" />} {t("add.manualAction")}</Button>

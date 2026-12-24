@@ -13,6 +13,7 @@ Ativos: identidades, memberships, códigos de convite, votos, biblioteca, chaves
 - RPCs transacionais validam `auth.uid()`, limites e status; `search_path` é fixo.
 - secret keys ficam em módulos server-only; publishable key é o único segredo-like exposto.
 - URL Steam aceita somente HTTPS e hostname exato.
+- O banco aplica a mesma regra às imagens de jogos e só aceita links de loja `http(s)`. Membros não editam linhas de jogos ou sessões diretamente; os limites de voto valem também em requisições paralelas, e sessões expiradas não aceitam novos jogos, votos ou sorteios.
 - HTML externo é reduzido a texto; handlers usam timeout, retry limitado, rate limit por identidade e respostas sem detalhes internos.
 - headers impedem framing, sniffing e acesso desnecessário a câmera/microfone/geolocalização.
 - crons exigem bearer secret, são limitados e persistem progresso; o sync pode ser retomado pelo checkpoint.
@@ -20,6 +21,7 @@ Ativos: identidades, memberships, códigos de convite, votos, biblioteca, chaves
 ## Riscos restantes
 
 - Anonymous Auth pode gerar abuso de armazenamento: habilitar CAPTCHA/Turnstile e revisar rate limits antes de produção.
+- Os códigos de sala vêm de uma fonte aleatória forte, mas são curtos, e nada limita quantos um usuário autenticado pode tentar. Adicione um limite no gateway para `join_session` e `get_session_access_state`.
 - Códigos curtos não são credenciais; dados permanecem protegidos por membership e fluxo RPC.
 - Store `appdetails` é não documentado: permanece desativado por padrão e possui fallback para cache/manual.
 - O rate limit em memória reduz abuso por instância, mas não substitui WAF/Upstash distribuído em produção de alto volume.

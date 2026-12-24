@@ -27,4 +27,10 @@ describe("ListedGameCard", () => {
     await user.click(button);
     expect(screen.getAllByRole("button", { name: /Votar\s*2/ }).at(-1)).toHaveAttribute("aria-pressed", "false");
   });
+
+  it("ignores image hosts and link schemes chosen by another member", () => {
+    const { container } = renderWithI18n(<ListedGameCard game={{ ...game, image_url: "https://tracker.example/pixel.svg", store_url: "javascript:alert(1)" }} rank={1} onVote={vi.fn().mockResolvedValue(true)} onOwnership={vi.fn().mockResolvedValue(true)} />);
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("a")).toBeNull();
+  });
 });

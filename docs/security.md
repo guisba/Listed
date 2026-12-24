@@ -12,7 +12,8 @@ Assets include identities, memberships, invite codes, votes, library data, exter
 - Authorization is based on persisted membership, never editable metadata.
 - Transactional RPCs validate `auth.uid()`, limits, and status; `search_path` is fixed.
 - Secret keys stay in server-only modules; the publishable key is the only secret-like value exposed to clients.
-- Steam URLs accept HTTPS only and require an exact hostname match.
+- Steam URLs accept HTTPS only and require an exact hostname match. The database enforces the same rule for game images and accepts only `http(s)` store links, because members write those rows directly.
+- Members cannot edit game or session rows directly; changes go through audited RPCs. Vote limits hold under parallel requests, and expired sessions accept no new games, votes, or draws.
 - External HTML is reduced to text; handlers use timeouts, limited retries, per-identity rate limiting, and responses that omit internal details.
 - Security headers prevent framing, MIME sniffing, and unnecessary access to camera, microphone, and geolocation.
 - Cron endpoints require a bearer secret, are rate-limited, persist progress, and can resume synchronization from checkpoints.
@@ -20,6 +21,7 @@ Assets include identities, memberships, invite codes, votes, library data, exter
 ## Remaining risks
 
 - Anonymous Auth can be abused for storage growth. Enable CAPTCHA/Turnstile and review rate limits before production.
+- Room codes come from a strong random source but are short, and nothing limits how many a signed-in user can try. Add a gateway rate limit on `join_session` and `get_session_access_state`.
 - Short invite codes are not credentials; data remains protected by membership checks and RPC flows.
 - Steam Store `appdetails` is undocumented, so it remains disabled by default with cache/manual fallbacks.
 - In-memory rate limiting reduces abuse per instance but does not replace a distributed WAF or Upstash-style limiter for high-volume production traffic.
